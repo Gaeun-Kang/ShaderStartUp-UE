@@ -1,0 +1,110 @@
+﻿#pragma kernel CSMain
+
+float hash(float n)
+{
+    return frac(sin(n) * 43758.5453);
+}
+
+float noise1(float3 x)
+{
+    float3 p = floor(x);
+    float3 f = frac(x);
+
+    f = f * f * (3.0 - 2.0 * f);
+    float n = p.x + p.y * 57.0 + 113.0 * p.z;
+
+    return lerp(lerp(lerp(hash(n + 0.0), hash(n + 1.0), f.x),
+					lerp(hash(n + 57.0), hash(n + 58.0), f.x), f.y),
+				lerp(lerp(hash(n + 113.0), hash(n + 114.0), f.x),
+					lerp(hash(n + 170.0), hash(n + 171.0), f.x), f.y), f.z);
+}
+
+struct Boid
+{
+    float3 position;
+    float _pad0;
+    float3 direction;
+    float _pad1;
+    float noise_offset;
+    float frame;
+    float2 _pad2;
+};
+
+RWStructuredBuffer<Boid> boidsBuffer;
+
+float time;
+float deltaTime;
+float rotationSpeed;
+float boidSpeed;
+float boidSpeedVariation;
+float3 flockPosition;
+float neighbourDistance;
+uint boidsCount;
+float boidFrameSpeed;
+int numOfFrames;
+
+[numthreads(256, 1, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= boidsCount)
+        return;
+    
+    Boid boid = boidsBuffer[id.x];
+
+    float noise = clamp(noise1(time / 100.0 + boid.noise_offset), -1, 1) * 2.0 - 1.0;
+
+    // [핵심 수정] velocity가 0 이하로 떨어지지 않도록 하한선을 둡니다.
+    // boidSpeedVariation이 1.0 이상이면 기존 코드는 velocity가 0/음수가 되어
+    // 해당 boid는 "이동도 멈추고 애니메이션도 멈추는" 현상이 발생했습니다.
+    float velocity = boidSpeed * max(0.2, 1.0 + noise * boidSpeedVariation);
+
+    float3 separation = float3(0, 0, 0);
+    float3 alignment = float3(0, 0, 0);
+    float3 cohesion = float3(0, 0, 0); // [수정] flockPosition으로 초기화하지 않음
+    uint nearbyCount = 0; // [수정] 1이 아니라 0에서 시작
+
+    for (uint i = 0; i < boidsCount; i++)
+    {
+        if (i == id.x)
+            continue;
+
+        Boid tempBoid = boidsBuffer[i];
+        float3 offset = boid.position - tempBoid.position;
+        float dist = max(length(offset), 0.000001);
+
+        if (dist < neighbourDistance)
+        {
+            separation += offset * (1.0 / dist - 1.0 / neighbourDistance);
+            alignment += tempBoid.direction;
+            cohesion += tempBoid.position;
+            nearbyCount += 1;
+        }
+    }
+
+    float3 direction;
+    if (nearbyCount > 0)
+    {
+        float avg = 1.0 / (float) nearbyCount;
+        alignment *= avg;
+        cohesion *= avg;
+        cohesion = normalize(cohesion - boid.position);
+
+        float3 towardTarget = normalize(flockPosition - boid.position);
+        direction = alignment + separation + cohesion + towardTarget;
+    }
+    else
+    {
+        // [수정] 이웃이 없을 때 즉시 flockPosition으로 뭉치지 않고 천천히 유도
+        direction = normalize(flockPosition - boid.position);
+    }
+
+    float ip = exp(-rotationSpeed * deltaTime);
+    boid.direction = normalize(lerp(direction, normalize(boid.direction), ip));
+    boid.position += boid.direction * velocity * deltaTime;
+
+    // [수정] 항상 양수인 velocity를 쓰므로 nextFrame도 항상 양수로 누적됨
+    float nextFrame = boid.frame + velocity * deltaTime * boidFrameSpeed;
+    boid.frame = fmod(nextFrame, (float) numOfFrames);
+
+    boidsBuffer[id.x] = boid;
+}

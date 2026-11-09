@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5190394069649914510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8298202499444598534}
+  - component: {fileID: 7640365432127394468}
+  m_Layer: 0
+  m_Name: AnimateComputeShader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8298202499444598534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5190394069649914510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7640365432127394468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5190394069649914510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adfb158d8942480488a0d13463e15511, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shader: {fileID: 7200000, guid: 79a70be839d640c4b890aa2665e3d6e0, type: 3}
+  boidMaterial: {fileID: 2100000, guid: 0e16ee79192233043ab2cb25e1948dc5, type: 2}
+  boidObject: {fileID: 919132149155446097, guid: f8d87d1c08028594ea1074999d8161dc, type: 3}
+  animationClip: {fileID: -8452344056912859108, guid: f8d87d1c08028594ea1074999d8161dc, type: 3}
+  boidsCount: 10000
+  spawnRadius: 70
+  target: {fileID: 0}
+  rotationSpeed: 2
+  boidSpeed: 3
+  neighbourDistance: 3
+  boidSpeedVariation: 1
+  boidFrameSpeed: 7
+  frameInterpolation: 1
+  animator: {fileID: 0}
