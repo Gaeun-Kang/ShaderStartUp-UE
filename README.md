@@ -1,16 +1,15 @@
 # Folding Birding : Compute Shader Boids
 
 > **Folding Birding** 서브 컨텐츠로 개발되었던 GPU 기반 Boids(군집) 시뮬레이션입니다.
-> 1만 마리의 애니메이션 새를 Compute Shader + `Graphics.RenderMeshIndirect`로 연산·렌더링
+> 1만 마리의 애니메이션 새를 Compute Shader + Graphics.RenderMeshIndirect 로 연산·렌더링
 
 📝 개발 기록: [[Project] Folding Birding : Compute Shader Boids 개발](https://hungrykang.tistory.com/83)
 
-<!-- 데모 영상/GIF를 여기에 추가하세요 -->
-<!-- ![demo](Docs/demo.gif) -->
+<img width="1280" height="644" alt="image" src="https://github.com/user-attachments/assets/ab87e178-2ac2-484b-bf1f-d74616aebf26" />
 
 ---
 
-## ✨ 주요 특징
+## ✨주요 특징
 
 - **Compute Shader 기반 Boids 연산** — 분리(Separation) · 정렬(Alignment) · 응집(Cohesion) + 타겟 추적을 GPU에서 병렬 처리
 - **Indirect Instancing 렌더링** — `Graphics.RenderMeshIndirect`로 단 한 번의 호출에 전체 개체를 그림
@@ -18,7 +17,7 @@
 - **프레임 보간** — 인접 애니메이션 프레임 사이를 선형 보간해 부드러운 움직임 표현
 - **개체별 속도 변화** — 노이즈 기반으로 개체마다 속도가 달라지고, 속도에 맞춰 날갯짓 속도도 함께 변함
 
-## 📊 성능
+## 📊성능
 
 | 조건 | 결과 |
 | --- | --- |
@@ -31,6 +30,9 @@
 CPU는 최초 버퍼를 GPU에 전달한 뒤 **Dispatch와 렌더링 신호만** 담당하고,
 GPU가 **Boid 연산 · 변환 행렬 계산 · 렌더링**을 모두 처리합니다.
 애니메이션 적용을 위해 Compute Shader 연산에 애니메이션 클립의 **Frame 변수**를 추가
+
+<img width="1188" height="610" alt="image" src="https://github.com/user-attachments/assets/2338ac20-ea23-400c-8bde-9245a369b40b" />
+
 
 
 ### 1. CPU — `SkinnedFlocking.cs`
@@ -85,15 +87,15 @@ struct Boid
 
 ---
 
-## ✅ Check Point
+## ✅Check Point
 
 **Instancing을 지원하는 Material인가?**
 지원하지 않는 머티리얼은 `SV_InstanceID`와 `StructuredBuffer`를 참조하는 로직이 없으므로 GPU가 개체를 그릴 수 없습니다.
-반드시 `Custom/Flocking/SkinnedUnlit` 셰이더를 사용하는 머티리얼(`SkinnedMatUnlit`)을 연결하고, **Enable GPU Instancing**을 켜 주세요.
+반드시 `Custom/Flocking/SkinnedUnlit` 셰이더를 사용하는 머티리얼(`SkinnedMatUnlit`)을 연결하고, **Enable GPU Instancing** 필수
 
 ---
 
-## 🛠 개발 환경
+## 🛠개발 환경
 
 - **Unity** 6000.4.2f1 (Unity 6)
 - **URP** 17.4.0
@@ -101,19 +103,7 @@ struct Boid
 - Shader Model 4.5 이상 (Compute Shader / StructuredBuffer 지원 플랫폼)
 
 
-## 🚀 실행 방법
-
-1. Unity 6000.4.2f1 이상으로 프로젝트를 엽니다.
-2. `Assets/Scene/ComputeBoidScene.unity`를 엽니다.
-3. `SkinnedFlocking` 컴포넌트에 다음 항목이 연결되어 있는지 확인합니다.
-   - `Shader` : `SkinnedFlocking.compute`
-   - `Boid Material` : `SkinnedMatUnlit`
-   - `Boid Object` : `SkinnedMeshRenderer`가 있는 새 모델
-   - `Animation Clip` : 날갯짓 클립
-   - `Target` : 무리가 따라갈 Transform
-4. Play 후 `Target`을 움직이면 무리가 따라옵니다.
-
-## ⚙️ 주요 파라미터
+## ⚙️주요 파라미터
 
 | 파라미터 | 기본값 | 설명 |
 | --- | --- | --- |
@@ -137,12 +127,6 @@ struct Boid
 | 매 프레임 같은/엉뚱한 포즈가 베이킹됨 | `Animator.Play` + `Update(0f)`가 컨트롤러 상태·전환 타이밍에 의존 | `AnimationClip.SampleAnimation`으로 클립을 직접 샘플링 |
 | 셰이더에 `numOfFrames`가 0으로 전달됨 | 베이킹 전에 셰이더를 초기화 | 베이킹 → Boid 생성 → 셰이더 초기화로 순서 변경 |
 | 무리가 시작하자마자 타겟으로 뭉침 | `cohesion`을 `flockPosition`으로, `nearbyCount`를 1로 초기화 | 0으로 초기화하고 이웃이 없을 때만 타겟 방향으로 유도 |
-
-## 📌 향후 개선 사항
-
-- **이웃 탐색 최적화** — 현재 모든 개체를 순회하는 O(N²) 구조. Spatial Hashing / Grid 기반 탐색으로 개체 수 확장
-- **노멀 애니메이션** — 현재 원본 노멀을 그대로 사용. 노멀도 함께 베이킹해 정확한 음영 표현
-- **Folding Birding 본 컨텐츠와의 연동**
 
 ## 📚 참고 자료
 
